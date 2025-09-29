@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .searchable-dropdown-container {
+            position: relative;
+            width: 100%;
+        }
+        .searchable-dropdown-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            color: #1f2937;
+            background-color: #ffffff;
+            transition: all 0.2s ease-in-out;
+        }
+        .searchable-dropdown-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.5);
+        }
+        .searchable-dropdown-list {
+            position: absolute;
+            z-index: 10;
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            margin-top: 0.25rem;
+            max-height: 250px;
+            overflow-y: auto;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+        .searchable-dropdown-list.show {
+            display: block;
+        }
+        .searchable-dropdown-list-item {
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+            font-size: 1rem;
+            color: #374151;
+        }
+        .searchable-dropdown-list-item:hover {
+            background-color: #e5e7eb;
+        }
+        .searchable-dropdown-list-item.selected {
+            background-color: #e0e7ff;
+            font-weight: 600;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+        }
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .pagination-button {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background-color: #e5e7eb;
+            color: #374151;
+            font-weight: 600;
+            transition: background-color 0.15s ease-in-out;
+            cursor: pointer;
+        }
+        .pagination-button:hover:not(:disabled) {
+            background-color: #d1d5db;
+        }
+        .pagination-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .pagination-button.active {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+    <div class="w-64 bg-gray-800 text-white min-h-screen p-6 flex flex-col items-center">
+        <div class="text-3xl font-bold mb-8 text-indigo-400">Dashboard</div>
+        <nav class="flex flex-col w-full space-y-4">
+            <a href="#" id="workTrackerLink" class="nav-link bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 px-4 rounded-lg text-center transition-colors duration-200">
+                Work Time Tracker
+            </a>
+            <a href="#" id="employeeManagementLink" class="nav-link bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg text-center transition-colors duration-200">
+                Employee Management
+            </a>
+            <a href="#" id="taskManagementLink" class="nav-link bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg text-center transition-colors duration-200">
+                Task Management
+            </a>
+            <a href="#" id="employeeTaskViewLink" class="nav-link bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg text-center transition-colors duration-200">
+                My Assigned Tasks
+            </a>
+        </nav>
+        <div class="mt-8 p-4 bg-gray-700 rounded-lg w-full">
+            <label for="employeeNameSelector" class="text-gray-300 font-medium mb-2 block">Current Employee:</label>
+            <select id="employeeNameSelector" class="p-2 w-full border border-gray-600 rounded-lg bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </select>
+        </div>
+        <div class="mt-auto text-gray-500 text-sm">© 2025 AGS Info Tech,# 7092638981</div>
+    </div>
+
+    <div class="flex-1 p-4 md:p-8">
+        
+        <div id="workTimeTrackerSection" class="content-section active">
+            <div class="bg-white p-8 rounded-2xl shadow-xl w-full transform transition-all duration-300 hover:shadow-2xl mb-8">
+                <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">Work Time Tracker</h1>
+                <p class="text-center text-gray-500 mb-8">Capture your tasks and track your work in real time.</p>
+
+                <div class="mb-8 p-6 bg-gray-50 rounded-xl">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Select Details</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label for="employeeSelect" class="text-gray-700 font-medium mb-2">Employee Name:</label>
+                            <select id="employeeSelect" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                            </select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="customerSearch" class="text-gray-700 font-medium mb-2">Customer Name:</label>
+                            <div class="searchable-dropdown-container">
+                                <input type="text" id="customerSearch" placeholder="Search for a clinic..." class="searchable-dropdown-input">
+                                <div id="customerList" class="searchable-dropdown-list">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="modeOfCallsSelect" class="text-gray-700 font-medium mb-2">Mode of Calls:</label>
+                            <select id="modeOfCallsSelect" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                                <option value="">-- Select Mode --</option>
+                                <option value="Phone">Phone</option>
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="Email">Email</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-4 mb-6">
+                    <div class="flex flex-col flex-grow w-full">
+                        <label for="workDescription" class="text-gray-700 font-medium mb-2">Story Of Call's :</label>
+                        <input type="text" id="workDescription" placeholder="What are you working on?" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                    </div>
+                    <button id="startButton" class="w-full md:w-auto px-6 py-3 bg-indigo-600 text-white font-semibold rounded-xl shadow-md hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        Start
+                    </button>
+                    <button id="stopButton" class="w-full md:w-auto px-6 py-3 bg-red-600 text-white font-semibold rounded-xl shadow-md hover:bg-red-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" disabled>
+                        Stop
+                    </button>
+                </div>
+
+                <div class="bg-indigo-50 p-6 rounded-xl text-center mb-8">
+                    <div class="text-2xl font-mono text-gray-600">Current Session:</div>
+                    <div id="timerDisplay" class="text-5xl font-extrabold text-indigo-800 mt-2">00:00:00</div>
+                </div>
+
+                <div id="workLogContainer">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Logged Work</h2>
+                        <div class="flex flex-col md:flex-row items-center gap-4 w-full sm:w-auto">
+                            <select id="dateFilterSelect" class="p-2 border border-gray-300 rounded-md text-sm w-full md:w-auto">
+                                <option value="today">Today's Records</option>
+                                <option value="yesterday">Yesterday's Records</option>
+                                <option value="lastWeek">Last 7 Days</option>
+                                <option value="all">All Records</option>
+                            </select>
+                            <div class="flex items-center gap-2 w-full md:w-auto">
+                                <input type="date" id="fromDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                                <span class="text-gray-500">to</span>
+                                <input type="date" id="toDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                            </div>
+                            <button id="goButton" class="w-full md:w-auto px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                Go
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="min-w-full bg-white rounded-xl shadow-sm overflow-hidden mb-4">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Employee</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Customer</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Task</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Mode of Call</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Start Time</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">End Time</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workLogTableBody">
+                            <tr id="noEntriesMessage">
+                                <td colspan="7" class="text-center text-gray-500 py-4">No work entries logged yet for this period.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="workLogPagination" class="pagination-container"></div>
+                    <div class="text-center">
+                        <button id="exportButton" class="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl shadow-md hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            Export to CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="employeeManagementSection" class="content-section">
+            <div class="bg-white p-8 rounded-2xl shadow-xl w-full transform transition-all duration-300 hover:shadow-2xl mb-8">
+                <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">Employee Management</h1>
+                <p class="text-center text-gray-500 mb-8">Create and manage employee profiles.</p>
+
+                <div class="mb-8 p-6 bg-gray-50 rounded-xl">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Create New Employee</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label for="newEmployeeName" class="text-gray-700 font-medium mb-2">Employee Name:</label>
+                            <input type="text" id="newEmployeeName" placeholder="Enter full name" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="newEmployeeMobile" class="text-gray-700 font-medium mb-2">Mobile Number:</label>
+                            <input type="tel" id="newEmployeeMobile" placeholder="Enter mobile number" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="newEmployeeStatus" class="text-gray-700 font-medium mb-2">Status:</label>
+                            <select id="newEmployeeStatus" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button id="addEmployeeButton" class="w-full md:w-auto px-6 py-3 bg-green-600 text-white font-semibold rounded-xl shadow-md hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            Add Employee
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="employeeListContainer">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Registered Employees</h2>
+                    <table class="min-w-full bg-white rounded-xl shadow-sm overflow-hidden mb-4">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Name</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Mobile</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Status</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeListTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="taskManagementSection" class="content-section">
+            <div class="bg-white p-8 rounded-2xl shadow-xl w-full transform transition-all duration-300 hover:shadow-2xl">
+                <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">Task Management</h1>
+                <p class="text-center text-gray-500 mb-8">Assign and manage daily tasks for employees.</p>
+
+                <div class="mb-8 p-6 bg-gray-50 rounded-xl">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">Assign a New Task</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label for="taskManagerName" class="text-gray-700 font-medium mb-2">Manager Name:</label>
+                            <input type="text" id="taskManagerName" value="Sam" readonly class="p-3 border border-gray-300 rounded-xl focus:outline-none bg-gray-200 cursor-not-allowed">
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="taskAssigneeSelect" class="text-gray-700 font-medium mb-2">Assign to Employee:</label>
+                            <select id="taskAssigneeSelect" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                            </select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="taskStatusSelect" class="text-gray-700 font-medium mb-2">Task Status:</label>
+                            <select id="taskStatusSelect" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                                <option value="Open">Open</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="taskReason" class="text-gray-700 font-medium mb-2 hidden" id="taskReasonLabel">Reason for Change:</label>
+                            <textarea id="taskReason" placeholder="Enter reason for changing task status" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200 hidden"></textarea>
+                        </div>
+                        <div class="flex flex-col">
+                            <label for="taskDate" class="text-gray-700 font-medium mb-2">Task Date:</label>
+                            <input type="date" id="taskDate" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                        </div>
+                    </div>
+                    <div class="flex flex-col mt-4">
+                        <label for="taskDescriptionInput" class="text-gray-700 font-medium mb-2">Task Description:</label>
+                        <input type="text" id="taskDescriptionInput" placeholder="Enter task details" class="p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button id="assignTaskButton" class="w-full md:w-auto px-6 py-3 bg-green-600 text-white font-semibold rounded-xl shadow-md hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            Assign Task
+                        </button>
+                    </div>
+                </div>
+
+                <div id="taskLogContainer">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">Assigned Tasks</h2>
+                        <div class="flex flex-col md:flex-row items-center gap-4 w-full sm:w-auto">
+                            <select id="taskDateFilterSelect" class="p-2 border border-gray-300 rounded-md text-sm w-full md:w-auto">
+                                <option value="today">Today's Tasks</option>
+                                <option value="yesterday">Yesterday's Tasks</option>
+                                <option value="lastWeek">Last 7 Days</option>
+                                <option value="all">All Tasks</option>
+                            </select>
+                            <div class="flex items-center gap-2 w-full md:w-auto">
+                                <input type="date" id="taskFromDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                                <span class="text-gray-500">to</span>
+                                <input type="date" id="taskToDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                            </div>
+                            <button id="taskGoButton" class="w-full md:w-auto px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                Go
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="min-w-full bg-white rounded-xl shadow-sm overflow-hidden mb-4">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Assigned By</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Assigned To</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Task</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Status</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Reason</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Assigned Date</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Updated By</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Updated Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taskLogTableBody">
+                            <tr id="noTasksMessage">
+                                <td colspan="8" class="text-center text-gray-500 py-4">No tasks assigned yet for this period.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="taskLogPagination" class="pagination-container"></div>
+                    <div class="text-center">
+                        <button id="exportTasksButton" class="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl shadow-md hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">
+                            Export to CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="employeeTaskViewSection" class="content-section">
+            <div class="bg-white p-8 rounded-2xl shadow-xl w-full transform transition-all duration-300 hover:shadow-2xl">
+                <h1 class="text-4xl font-bold text-center text-gray-800 mb-6">My Assigned Tasks</h1>
+                <p class="text-center text-gray-500 mb-8">View and update the status of your tasks.</p>
+
+                <div id="employeeTaskLogContainer">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+                        <h2 class="text-2xl font-bold text-gray-800">My Tasks</h2>
+                        <div class="flex flex-col md:flex-row items-center gap-4 w-full sm:w-auto">
+                            <select id="employeeTaskDateFilterSelect" class="p-2 border border-gray-300 rounded-md text-sm w-full md:w-auto">
+                                <option value="today">Today's Tasks</option>
+                                <option value="yesterday">Yesterday's Tasks</option>
+                                <option value="lastWeek">Last 7 Days</option>
+                                <option value="all">All Tasks</option>
+                            </select>
+                            <div class="flex items-center gap-2 w-full md:w-auto">
+                                <input type="date" id="employeeTaskFromDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                                <span class="text-gray-500">to</span>
+                                <input type="date" id="employeeTaskToDate" class="p-2 border border-gray-300 rounded-md text-sm w-full">
+                            </div>
+                            <button id="employeeTaskGoButton" class="w-full md:w-auto px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                Go
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="min-w-full bg-white rounded-xl shadow-sm overflow-hidden mb-4">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Assigned By</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Task</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Status</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Assigned Date</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold text-gray-600">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTaskLogTableBody">
+                            <tr id="noEmployeeTasksMessage">
+                                <td colspan="5" class="text-center text-gray-500 py-4">No tasks assigned to you for this period.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div id="employeeTaskLogPagination" class="pagination-container"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="statusModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold mb-4">Update Task Status</h3>
+            <div class="mb-4">
+                <label for="modalStatusSelect" class="text-gray-700 font-medium mb-2">New Status:</label>
+                <select id="modalStatusSelect" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200">
+                    <option value="Open">Open</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+            <div class="mb-4 hidden" id="modalReasonContainer">
+                <label for="modalReason" class="text-gray-700 font-medium mb-2">Reason:</label>
+                <textarea id="modalReason" placeholder="Enter reason for changing status" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-colors duration-200" required></textarea>
+            </div>
+            <div class="flex justify-end space-x-4">
+                <button id="modalSaveButton" class="px-6 py-3 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700">Save</button>
+                <button id="modalCancelButton" class="px-6 py-3 bg-gray-300 text-gray-800 font-semibold rounded-xl hover:bg-gray-400">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM element references for Work Time Tracker
+        const workDescriptionInput = document.getElementById('workDescription');
+        const startButton = document.getElementById('startButton');
+        const stopButton = document.getElementById('stopButton');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const workLogTableBody = document.getElementById('workLogTableBody');
+        const exportButton = document.getElementById('exportButton');
+        const employeeSelect = document.getElementById('employeeSelect');
+        const customerSearchInput = document.getElementById('customerSearch');
+        const customerListDropdown = document.getElementById('customerList');
+        const dateFilterSelect = document.getElementById('dateFilterSelect');
+        const fromDateInput = document.getElementById('fromDate');
+        const toDateInput = document.getElementById('toDate');
+        const goButton = document.getElementById('goButton');
+        const modeOfCallsSelect = document.getElementById('modeOfCallsSelect');
+
+        // Global variables for Work Time Tracker
+        let startTime = null;
+        let timerInterval = null;
+        let selectedCustomer = '';
+        let workLogFilteredEntries = [];
+        let workLogCurrentPage = 1;
+        const workLogPageSize = 10;
+        const workLogPaginationContainer = document.getElementById('workLogPagination');
+
+        // Load data from local storage
+        let customers = JSON.parse(localStorage.getItem('customers')) || ["Test", "Dummy"];
+        let workLog = JSON.parse(localStorage.getItem('workLog')) || [];
+        let taskLog = JSON.parse(localStorage.getItem('taskLog')) || [];
+        let employees = JSON.parse(localStorage.getItem('employees')) || [];
+
+        // DOM element references for Task Management
+        const taskAssigneeSelect = document.getElementById('taskAssigneeSelect');
+        const taskDescriptionInput = document.getElementById('taskDescriptionInput');
+        const assignTaskButton = document.getElementById('assignTaskButton');
+        const taskStatusSelect = document.getElementById('taskStatusSelect');
+        const taskReason = document.getElementById('taskReason');
+        const taskReasonLabel = document.getElementById('taskReasonLabel');
+        const taskDate = document.getElementById('taskDate');
+        const taskLogTableBody = document.getElementById('taskLogTableBody');
+        const taskDateFilterSelect = document.getElementById('taskDateFilterSelect');
+        const taskFromDateInput = document.getElementById('taskFromDate');
+        const taskToDateInput = document.getElementById('taskToDate');
+        const taskGoButton = document.getElementById('taskGoButton');
+        const exportTasksButton = document.getElementById('exportTasksButton');
+        const managerNameInput = document.getElementById('taskManagerName');
+        let managerTaskLogFilteredEntries = [];
+        let managerTaskLogCurrentPage = 1;
+        const managerTaskLogPageSize = 10;
+        const managerTaskLogPaginationContainer = document.getElementById('taskLogPagination');
+
+        // DOM element references for new features
+        const employeeNameSelector = document.getElementById('employeeNameSelector');
+        const employeeTaskLogTableBody = document.getElementById('employeeTaskLogTableBody');
+        const statusModal = document.getElementById('statusModal');
+        const modalStatusSelect = document.getElementById('modalStatusSelect');
+        const modalReason = document.getElementById('modalReason');
+        const modalReasonContainer = document.getElementById('modalReasonContainer');
+        const modalSaveButton = document.getElementById('modalSaveButton');
+        const modalCancelButton = document.getElementById('modalCancelButton');
+        let currentTaskIndex = null;
+        const employeeTaskDateFilterSelect = document.getElementById('employeeTaskDateFilterSelect');
+        const employeeTaskFromDateInput = document.getElementById('employeeTaskFromDate');
+        const employeeTaskToDateInput = document.getElementById('employeeTaskToDate');
+        const employeeTaskGoButton = document.getElementById('employeeTaskGoButton');
+        let employeeTaskLogFilteredEntries = [];
+        let employeeTaskLogCurrentPage = 1;
+        const employeeTaskLogPageSize = 10;
+        const employeeTaskLogPaginationContainer = document.getElementById('employeeTaskLogPagination');
+        const addEmployeeButton = document.getElementById('addEmployeeButton');
+        const newEmployeeNameInput = document.getElementById('newEmployeeName');
+        const newEmployeeMobileInput = document.getElementById('newEmployeeMobile');
+        const newEmployeeStatusSelect = document.getElementById('newEmployeeStatus');
+        const employeeListTableBody = document.getElementById('employeeListTableBody');
+
+        // New DOM element references for menu links and sections
+        const workTrackerLink = document.getElementById('workTrackerLink');
+        const employeeManagementLink = document.getElementById('employeeManagementLink');
+        const taskManagementLink = document.getElementById('taskManagementLink');
+        const employeeTaskViewLink = document.getElementById('employeeTaskViewLink');
+        const workTimeTrackerSection = document.getElementById('workTimeTrackerSection');
+        const employeeManagementSection = document.getElementById('employeeManagementSection');
+        const taskManagementSection = document.getElementById('taskManagementSection');
+        const employeeTaskViewSection = document.getElementById('employeeTaskViewSection');
+        
+        // Event listener to show/hide the reason field based on status
+        taskStatusSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'Closed') {
+                taskReason.classList.remove('hidden');
+                taskReasonLabel.classList.remove('hidden');
+            } else {
+                taskReason.classList.add('hidden');
+                taskReasonLabel.classList.add('hidden');
+            }
+        });
+
+        modalStatusSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'Closed') {
+                modalReasonContainer.classList.remove('hidden');
+            } else {
+                modalReasonContainer.classList.add('hidden');
+            }
+        });
+
+        // Employee Management Logic
+        function saveEmployees() {
+            localStorage.setItem('employees', JSON.stringify(employees));
+        }
+
+        function renderEmployeeList() {
+            employeeListTableBody.innerHTML = '';
+            employees.forEach((emp, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-t border-gray-200';
+                row.innerHTML = `
+                    <td class="py-3 px-4 text-sm text-gray-800">${emp.name}</td>
+                    <td class="py-3 px-4 text-sm text-gray-800">${emp.mobile}</td>
+                    <td class="py-3 px-4 text-sm text-gray-800">
+                        <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full
+                            ${emp.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${emp.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-sm text-gray-800">
+                        <button data-index="${index}" class="toggle-status-button px-4 py-2 bg-yellow-500 text-white font-semibold rounded-md text-sm hover:bg-yellow-600">
+                            Toggle Status
+                        </button>
+                    </td>
+                `;
+                employeeListTableBody.appendChild(row);
+            });
+            document.querySelectorAll('.toggle-status-button').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    toggleEmployeeStatus(index);
+                });
+            });
+        }
+
+        function toggleEmployeeStatus(index) {
+            const emp = employees[index];
+            emp.status = emp.status === 'Active' ? 'Inactive' : 'Active';
+            saveEmployees();
+            renderEmployeeList();
+            populateEmployeeDropdowns();
+        }
+
+        function populateEmployeeDropdowns() {
+            const activeEmployees = employees.filter(emp => emp.status === 'Active');
+
+            employeeSelect.innerHTML = '<option value="">-- Select an Employee --</option>';
+            taskAssigneeSelect.innerHTML = '<option value="">-- Select an Employee --</option>';
+            employeeNameSelector.innerHTML = '';
+
+            activeEmployees.forEach(emp => {
+                const option1 = document.createElement('option');
+                option1.value = emp.name;
+                option1.textContent = emp.name;
+                employeeSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = emp.name;
+                option2.textContent = emp.name;
+                taskAssigneeSelect.appendChild(option2);
+                
+                const option3 = document.createElement('option');
+                option3.value = emp.name;
+                option3.textContent = emp.name;
+                employeeNameSelector.appendChild(option3);
+            });
+        }
+
+        addEmployeeButton.addEventListener('click', () => {
+            const name = newEmployeeNameInput.value.trim();
+            const mobile = newEmployeeMobileInput.value.trim();
+            const status = newEmployeeStatusSelect.value;
+
+            if (!name || !mobile) {
+                alert('Please enter both name and mobile number.');
+                return;
+            }
+
+            const newEmployee = { name, mobile, status };
+            employees.push(newEmployee);
+            saveEmployees();
+            renderEmployeeList();
+            populateEmployeeDropdowns();
+
+            newEmployeeNameInput.value = '';
+            newEmployeeMobileInput.value = '';
+            newEmployeeStatusSelect.value = 'Active';
+        });
+
+        // Function to render customer list for the searchable dropdown
+        function renderCustomerList(filterText = '') {
+            customerListDropdown.innerHTML = '';
+            const filteredCustomers = customers.filter(customer =>
+                customer.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filteredCustomers.length === 0) {
+                const noResultItem = document.createElement('div');
+                noResultItem.className = 'searchable-dropdown-list-item text-gray-400 cursor-default';
+                noResultItem.textContent = 'No results found.';
+                customerListDropdown.appendChild(noResultItem);
+
+                const addCustomerButton = document.createElement('div');
+                addCustomerButton.className = 'searchable-dropdown-list-item bg-indigo-100 text-indigo-700 font-semibold text-center mt-2 hover:bg-indigo-200';
+                addCustomerButton.textContent = `+ Add "${filterText}"`;
+                addCustomerButton.addEventListener('click', () => {
+                    addNewCustomer(filterText);
+                });
+                customerListDropdown.appendChild(addCustomerButton);
+
+            } else {
+                filteredCustomers.forEach(customer => {
+                    const item = document.createElement('div');
+                    item.className = 'searchable-dropdown-list-item';
+                    item.textContent = customer;
+                    item.addEventListener('click', () => {
+                        selectedCustomer = customer;
+                        customerSearchInput.value = customer;
+                        customerListDropdown.classList.remove('show');
+                    });
+                    customerListDropdown.appendChild(item);
+                });
+            }
+        }
+
+        // Function to add a new customer to the list
+        function addNewCustomer(newCustomer) {
+            if (newCustomer.trim() !== '' && !customers.includes(newCustomer)) {
+                customers.push(newCustomer);
+                customers.sort();
+                saveCustomers();
+                selectedCustomer = newCustomer;
+                customerSearchInput.value = newCustomer;
+                customerListDropdown.classList.remove('show');
+                alert(`"${newCustomer}" has been added to the customer list.`);
+            }
+        }
+
+        // Function to save the customer list to local storage
+        function saveCustomers() {
+            localStorage.setItem('customers', JSON.stringify(customers));
+        }
+
+        // Event listeners for the customer search input
+        customerSearchInput.addEventListener('input', (e) => {
+            renderCustomerList(e.target.value);
+            customerListDropdown.classList.add('show');
+        });
+
+        customerSearchInput.addEventListener('focus', () => {
+            renderCustomerList(customerSearchInput.value);
+            customerListDropdown.classList.add('show');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!customerSearchInput.parentElement.contains(e.target)) {
+                customerListDropdown.classList.remove('show');
+            }
+        });
+
+        // Function to format milliseconds into HH:MM:SS
+        function formatTime(milliseconds) {
+            const totalSeconds = Math.floor(milliseconds / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const pad = (num) => String(num).padStart(2, '0');
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        // Work Log Pagination Functions
+        function renderWorkLogPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / workLogPageSize);
+            workLogPaginationContainer.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const prevButton = document.createElement('button');
+            prevButton.textContent = 'Previous';
+            prevButton.className = 'pagination-button';
+            prevButton.disabled = workLogCurrentPage === 1;
+            prevButton.addEventListener('click', () => {
+                if (workLogCurrentPage > 1) {
+                    workLogCurrentPage--;
+                    renderWorkLog();
+                }
+            });
+            workLogPaginationContainer.appendChild(prevButton);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.textContent = i;
+                pageButton.className = 'pagination-button';
+                if (i === workLogCurrentPage) {
+                    pageButton.classList.add('active');
+                }
+                pageButton.addEventListener('click', () => {
+                    workLogCurrentPage = i;
+                    renderWorkLog();
+                });
+                workLogPaginationContainer.appendChild(pageButton);
+            }
+
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next';
+            nextButton.className = 'pagination-button';
+            nextButton.disabled = workLogCurrentPage === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (workLogCurrentPage < totalPages) {
+                    workLogCurrentPage++;
+                    renderWorkLog();
+                }
+            });
+            workLogPaginationContainer.appendChild(nextButton);
+        }
+
+        // Function to filter work log entries based on the date filter selection
+        function filterWorkLog() {
+            const fromDateStr = fromDateInput.value;
+            const toDateStr = toDateInput.value;
+            const selectedFilter = dateFilterSelect.value;
+            const today = new Date();
+            let filteredEntries = [];
+
+            if (fromDateStr && toDateStr) {
+                const fromDate = new Date(fromDateStr);
+                const toDate = new Date(toDateStr);
+                toDate.setHours(23, 59, 59, 999);
+                filteredEntries = workLog.filter(entry => {
+                    const entryDate = new Date(entry.startTime);
+                    return entryDate >= fromDate && entryDate <= toDate;
+                });
+            } else if (selectedFilter === 'today') {
+                filteredEntries = workLog.filter(entry => {
+                    const entryDate = new Date(entry.startTime);
+                    return entryDate.toDateString() === today.toDateString();
+                });
+            } else if (selectedFilter === 'yesterday') {
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+                filteredEntries = workLog.filter(entry => {
+                    const entryDate = new Date(entry.startTime);
+                    return entryDate.toDateString() === yesterday.toDateString();
+                });
+            } else if (selectedFilter === 'lastWeek') {
+                const lastWeek = new Date(today);
+                lastWeek.setDate(today.getDate() - 7);
+                filteredEntries = workLog.filter(entry => {
+                    const entryDate = new Date(entry.startTime);
+                    return entryDate >= lastWeek;
+                });
+            } else {
+                filteredEntries = workLog;
+            }
+
+            filteredEntries.sort((a, b) => b.startTime - a.startTime);
+            workLogFilteredEntries = filteredEntries;
+            workLogCurrentPage = 1;
+            renderWorkLog();
+        }
+
+        // Event listeners for the date filter dropdown and Go button
+        dateFilterSelect.addEventListener('change', () => {
+            fromDateInput.value = '';
+            toDateInput.value = '';
+            filterWorkLog();
+        });
+
+        goButton.addEventListener('click', filterWorkLog);
+
+        // Function to render a single work entry row
+        function renderWorkEntry(entry) {
+            const row = document.createElement('tr');
+            row.className = 'border-t border-gray-200';
+            row.innerHTML = `
+                <td class="py-3 px-4 text-sm text-gray-800 break-words">${entry.employee || 'N/A'}</td>
+                <td class="py-3 px-4 text-sm text-gray-800 break-words">${entry.customer || 'N/A'}</td>
+                <td class="py-3 px-4 text-sm text-gray-800 break-words">${entry.description}</td>
+                <td class="py-3 px-4 text-sm text-gray-800 break-words">${entry.modeOfCall || 'N/A'}</td>
+                <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${new Date(entry.startTime).toLocaleString()}</td>
+                <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${new Date(entry.endTime).toLocaleString()}</td>
+                <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${formatTime(entry.duration)}</td>
+            `;
+            workLogTableBody.appendChild(row);
+        }
+
+        // Function to render the entire work log with pagination
+        function renderWorkLog() {
+            workLogTableBody.innerHTML = '';
+            const totalItems = workLogFilteredEntries.length;
+            const startIndex = (workLogCurrentPage - 1) * workLogPageSize;
+            const endIndex = startIndex + workLogPageSize;
+            const entriesToRender = workLogFilteredEntries.slice(startIndex, endIndex);
+
+            if (entriesToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.id = 'noEntriesMessage';
+                row.innerHTML = `<td colspan="7" class="text-center text-gray-500 py-4">No work entries logged yet for this period.</td>`;
+                workLogTableBody.appendChild(row);
+            } else {
+                entriesToRender.forEach(renderWorkEntry);
+            }
+            if (workLog.length > 0) {
+                exportButton.disabled = false;
+                exportButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                exportButton.disabled = true;
+                exportButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            renderWorkLogPagination(totalItems);
+        }
+
+        // Function to save the work log to local storage
+        function saveWorkLog() {
+            localStorage.setItem('workLog', JSON.stringify(workLog));
+        }
+
+        // Function to handle CSV export for Work Log
+        function exportToCsv() {
+            if (workLog.length === 0) {
+                alert('No work log data to export!');
+                return;
+            }
+
+            const headers = ['Employee', 'Customer', 'Task', 'Mode of Call', 'Start Time', 'End Time', 'Duration (ms)', 'Duration (HH:MM:SS)'];
+            const csvRows = [headers.join(',')];
+
+            workLog.forEach(entry => {
+                const row = [
+                    `"${entry.employee || ''}"`,
+                    `"${entry.customer || ''}"`,
+                    `"${entry.description.replace(/"/g, '""')}"`,
+                    `"${entry.modeOfCall || ''}"`,
+                    `"${new Date(entry.startTime).toLocaleString()}"`,
+                    `"${new Date(entry.endTime).toLocaleString()}"`,
+                    entry.duration,
+                    formatTime(entry.duration)
+                ];
+                csvRows.push(row.join(','));
+            });
+
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', 'work_log.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Event listener for the "Start" button
+        startButton.addEventListener('click', () => {
+            const description = workDescriptionInput.value.trim();
+            const employee = employeeSelect.value;
+            const customer = selectedCustomer;
+            const modeOfCall = modeOfCallsSelect.value;
+
+            if (!description || !employee || !customer || !modeOfCall) {
+                alert('Please fill out all the fields: Work Description, Employee Name, Customer Name, and Mode of Calls to start the timer.');
+                return;
+            }
+
+            startButton.disabled = true;
+            stopButton.disabled = false;
+            workDescriptionInput.disabled = true;
+            employeeSelect.disabled = true;
+            customerSearchInput.disabled = true;
+            modeOfCallsSelect.disabled = true;
+
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                timerDisplay.textContent = formatTime(elapsed);
+            }, 1000);
+        });
+
+        // Event listener for the "Stop" button
+        stopButton.addEventListener('click', () => {
+            startButton.disabled = false;
+            stopButton.disabled = true;
+            workDescriptionInput.disabled = false;
+            employeeSelect.disabled = false;
+            customerSearchInput.disabled = false;
+            modeOfCallsSelect.disabled = false;
+
+            clearInterval(timerInterval);
+            const endTime = Date.now();
+            const duration = endTime - startTime;
+
+            const newEntry = {
+                description: workDescriptionInput.value.trim(),
+                startTime: startTime,
+                endTime: endTime,
+                duration: duration,
+                employee: employeeSelect.value,
+                customer: selectedCustomer,
+                modeOfCall: modeOfCallsSelect.value
+            };
+            workLog.push(newEntry);
+            saveWorkLog();
+
+            timerDisplay.textContent = '00:00:00';
+            workDescriptionInput.value = '';
+            customerSearchInput.value = '';
+            employeeSelect.value = '';
+            selectedCustomer = '';
+            modeOfCallsSelect.value = '';
+            startTime = null;
+
+            filterWorkLog();
+        });
+
+        // Event listener for the "Export" button (Work Log)
+        exportButton.addEventListener('click', exportToCsv);
+
+        // --- Task Management Logic ---
+
+        // Function to save the task log to local storage
+        function saveTaskLog() {
+            localStorage.setItem('taskLog', JSON.stringify(taskLog));
+        }
+
+        // Event listener for the "Assign Task" button
+        assignTaskButton.addEventListener('click', () => {
+            const assignedTo = taskAssigneeSelect.value;
+            const managerName = managerNameInput.value;
+            const description = taskDescriptionInput.value.trim();
+            const status = taskStatusSelect.value;
+            const reason = taskReason.value.trim();
+            const date = taskDate.value;
+
+            if (!assignedTo || !description || !date) {
+                alert('Please fill out the Employee, Task Description, and Task Date fields to assign a task.');
+                return;
+            }
+
+            if (status === 'Closed' && !reason) {
+                alert('Please provide a reason for closing the task.');
+                return;
+            }
+
+            const newTask = {
+                assignedBy: managerName,
+                assignedTo: assignedTo,
+                description: description,
+                status: status,
+                reason: reason,
+                date: new Date(date).getTime(),
+                updatedBy: null,
+                updatedOn: null
+            };
+
+            taskLog.push(newTask);
+            saveTaskLog();
+
+            // Reset the form
+            taskAssigneeSelect.value = '';
+            taskDescriptionInput.value = '';
+            taskStatusSelect.value = 'Open';
+            taskReason.value = '';
+            taskReason.classList.add('hidden');
+            taskReasonLabel.classList.add('hidden');
+            taskDate.value = '';
+
+            filterManagerTasks();
+            filterEmployeeTasks();
+        });
+
+        // Task Management Pagination Functions
+        function renderManagerTaskLogPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / managerTaskLogPageSize);
+            managerTaskLogPaginationContainer.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const prevButton = document.createElement('button');
+            prevButton.textContent = 'Previous';
+            prevButton.className = 'pagination-button';
+            prevButton.disabled = managerTaskLogCurrentPage === 1;
+            prevButton.addEventListener('click', () => {
+                if (managerTaskLogCurrentPage > 1) {
+                    managerTaskLogCurrentPage--;
+                    renderManagerTasks();
+                }
+            });
+            managerTaskLogPaginationContainer.appendChild(prevButton);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.textContent = i;
+                pageButton.className = 'pagination-button';
+                if (i === managerTaskLogCurrentPage) {
+                    pageButton.classList.add('active');
+                }
+                pageButton.addEventListener('click', () => {
+                    managerTaskLogCurrentPage = i;
+                    renderManagerTasks();
+                });
+                managerTaskLogPaginationContainer.appendChild(pageButton);
+            }
+
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next';
+            nextButton.className = 'pagination-button';
+            nextButton.disabled = managerTaskLogCurrentPage === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (managerTaskLogCurrentPage < totalPages) {
+                    managerTaskLogCurrentPage++;
+                    renderManagerTasks();
+                }
+            });
+            managerTaskLogPaginationContainer.appendChild(nextButton);
+        }
+
+        // Function to filter tasks for manager view
+        function filterManagerTasks() {
+            const fromDateStr = taskFromDateInput.value;
+            const toDateStr = taskToDateInput.value;
+            const selectedFilter = taskDateFilterSelect.value;
+            const today = new Date();
+            let filteredTasks = [];
+
+            if (fromDateStr && toDateStr) {
+                const fromDate = new Date(fromDateStr);
+                const toDate = new Date(toDateStr);
+                toDate.setHours(23, 59, 59, 999);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return taskDate >= fromDate && taskDate <= toDate;
+                });
+            } else if (selectedFilter === 'today') {
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return taskDate.toDateString() === today.toDateString();
+                });
+            } else if (selectedFilter === 'yesterday') {
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return taskDate.toDateString() === yesterday.toDateString();
+                });
+            } else if (selectedFilter === 'lastWeek') {
+                const lastWeek = new Date(today);
+                lastWeek.setDate(today.getDate() - 7);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return taskDate >= lastWeek;
+                });
+            } else {
+                filteredTasks = taskLog;
+            }
+
+            filteredTasks.sort((a, b) => b.date - a.date);
+            managerTaskLogFilteredEntries = filteredTasks;
+            managerTaskLogCurrentPage = 1;
+            renderManagerTasks();
+        }
+
+        // Event listeners for manager task date filter
+        taskDateFilterSelect.addEventListener('change', () => {
+            taskFromDateInput.value = '';
+            taskToDateInput.value = '';
+            filterManagerTasks();
+        });
+        taskGoButton.addEventListener('click', filterManagerTasks);
+
+        // Function to render the manager's task log with pagination
+        function renderManagerTasks() {
+            taskLogTableBody.innerHTML = '';
+            const totalItems = managerTaskLogFilteredEntries.length;
+            const startIndex = (managerTaskLogCurrentPage - 1) * managerTaskLogPageSize;
+            const endIndex = startIndex + managerTaskLogPageSize;
+            const tasksToRender = managerTaskLogFilteredEntries.slice(startIndex, endIndex);
+
+            if (tasksToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.id = 'noTasksMessage';
+                row.innerHTML = `<td colspan="8" class="text-center text-gray-500 py-4">No tasks assigned yet for this period.</td>`;
+                taskLogTableBody.appendChild(row);
+            } else {
+                tasksToRender.forEach(task => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-t border-gray-200';
+                    row.innerHTML = `
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.assignedBy}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.assignedTo}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.description}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">
+                            <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full
+                                ${task.status === 'Open' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">
+                                ${task.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.reason || 'N/A'}</td>
+                        <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${new Date(task.date).toLocaleDateString()}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.updatedBy || 'N/A'}</td>
+                        <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${task.updatedOn ? new Date(task.updatedOn).toLocaleString() : 'N/A'}</td>
+                    `;
+                    taskLogTableBody.appendChild(row);
+                });
+            }
+            if (taskLog.length > 0) {
+                exportTasksButton.disabled = false;
+                exportTasksButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                exportTasksButton.disabled = true;
+                exportTasksButton.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+            renderManagerTaskLogPagination(totalItems);
+        }
+
+        // Employee Task Log Pagination Functions
+        function renderEmployeeTaskLogPagination(totalItems) {
+            const totalPages = Math.ceil(totalItems / employeeTaskLogPageSize);
+            employeeTaskLogPaginationContainer.innerHTML = '';
+            if (totalPages <= 1) return;
+
+            const prevButton = document.createElement('button');
+            prevButton.textContent = 'Previous';
+            prevButton.className = 'pagination-button';
+            prevButton.disabled = employeeTaskLogCurrentPage === 1;
+            prevButton.addEventListener('click', () => {
+                if (employeeTaskLogCurrentPage > 1) {
+                    employeeTaskLogCurrentPage--;
+                    renderEmployeeTasks();
+                }
+            });
+            employeeTaskLogPaginationContainer.appendChild(prevButton);
+
+            for (let i = 1; i <= totalPages; i++) {
+                const pageButton = document.createElement('button');
+                pageButton.textContent = i;
+                pageButton.className = 'pagination-button';
+                if (i === employeeTaskLogCurrentPage) {
+                    pageButton.classList.add('active');
+                }
+                pageButton.addEventListener('click', () => {
+                    employeeTaskLogCurrentPage = i;
+                    renderEmployeeTasks();
+                });
+                employeeTaskLogPaginationContainer.appendChild(pageButton);
+            }
+
+            const nextButton = document.createElement('button');
+            nextButton.textContent = 'Next';
+            nextButton.className = 'pagination-button';
+            nextButton.disabled = employeeTaskLogCurrentPage === totalPages;
+            nextButton.addEventListener('click', () => {
+                if (employeeTaskLogCurrentPage < totalPages) {
+                    employeeTaskLogCurrentPage++;
+                    renderEmployeeTasks();
+                }
+            });
+            employeeTaskLogPaginationContainer.appendChild(nextButton);
+        }
+
+        // Function to filter tasks for employee view
+        function filterEmployeeTasks() {
+            const userEmployeeName = employeeNameSelector.value;
+            const fromDateStr = employeeTaskFromDateInput.value;
+            const toDateStr = employeeTaskToDateInput.value;
+            const selectedFilter = employeeTaskDateFilterSelect.value;
+            const today = new Date();
+            let filteredTasks = [];
+
+            if (fromDateStr && toDateStr) {
+                const fromDate = new Date(fromDateStr);
+                const toDate = new Date(toDateStr);
+                toDate.setHours(23, 59, 59, 999);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return task.assignedTo === userEmployeeName && taskDate >= fromDate && taskDate <= toDate;
+                });
+            } else if (selectedFilter === 'today') {
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return task.assignedTo === userEmployeeName && taskDate.toDateString() === today.toDateString();
+                });
+            } else if (selectedFilter === 'yesterday') {
+                const yesterday = new Date(today);
+                yesterday.setDate(today.getDate() - 1);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return task.assignedTo === userEmployeeName && taskDate.toDateString() === yesterday.toDateString();
+                });
+            } else if (selectedFilter === 'lastWeek') {
+                const lastWeek = new Date(today);
+                lastWeek.setDate(today.getDate() - 7);
+                filteredTasks = taskLog.filter(task => {
+                    const taskDate = new Date(task.date);
+                    return task.assignedTo === userEmployeeName && taskDate >= lastWeek;
+                });
+            } else {
+                filteredTasks = taskLog.filter(task => task.assignedTo === userEmployeeName);
+            }
+
+            filteredTasks.sort((a, b) => b.date - a.date);
+            employeeTaskLogFilteredEntries = filteredTasks;
+            employeeTaskLogCurrentPage = 1;
+            renderEmployeeTasks();
+        }
+
+        // Event listeners for employee task date filter
+        employeeTaskDateFilterSelect.addEventListener('change', () => {
+            employeeTaskFromDateInput.value = '';
+            employeeTaskToDateInput.value = '';
+            filterEmployeeTasks();
+        });
+        employeeTaskGoButton.addEventListener('click', filterEmployeeTasks);
+
+        // Function to render the employee's task log with pagination
+        function renderEmployeeTasks() {
+            employeeTaskLogTableBody.innerHTML = '';
+            const totalItems = employeeTaskLogFilteredEntries.length;
+            const startIndex = (employeeTaskLogCurrentPage - 1) * employeeTaskLogPageSize;
+            const endIndex = startIndex + employeeTaskLogPageSize;
+            const tasksToRender = employeeTaskLogFilteredEntries.slice(startIndex, endIndex);
+
+            if (tasksToRender.length === 0) {
+                const row = document.createElement('tr');
+                row.id = 'noEmployeeTasksMessage';
+                row.innerHTML = `<td colspan="5" class="text-center text-gray-500 py-4">No tasks assigned to you for this period.</td>`;
+                employeeTaskLogTableBody.appendChild(row);
+            } else {
+                tasksToRender.forEach((task, index) => {
+                    const row = document.createElement('tr');
+                    row.className = 'border-t border-gray-200';
+                    row.innerHTML = `
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.assignedBy}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">${task.description}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">
+                            <span class="inline-block px-2 py-1 text-xs font-semibold rounded-full
+                                ${task.status === 'Open' ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800'}">
+                                ${task.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-gray-500 whitespace-nowrap">${new Date(task.date).toLocaleDateString()}</td>
+                        <td class="py-3 px-4 text-sm text-gray-800 break-words">
+                            <button data-index="${index}" class="update-status-button px-4 py-2 bg-indigo-600 text-white font-semibold rounded-md text-sm hover:bg-indigo-700">
+                                Change Status
+                            </button>
+                        </td>
+                    `;
+                    employeeTaskLogTableBody.appendChild(row);
+                });
+                document.querySelectorAll('.update-status-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = e.target.getAttribute('data-index');
+                        showStatusModal(index);
+                    });
+                });
+            }
+            renderEmployeeTaskLogPagination(totalItems);
+        }
+
+        function showStatusModal(index) {
+            currentTaskIndex = index;
+            const task = employeeTaskLogFilteredEntries[index];
+            modalStatusSelect.value = task.status;
+            modalReason.value = task.reason || '';
+
+            if (task.status === 'Closed') {
+                modalReasonContainer.classList.remove('hidden');
+            } else {
+                modalReasonContainer.classList.add('hidden');
+            }
+
+            statusModal.classList.remove('hidden');
+        }
+
+        modalCancelButton.addEventListener('click', () => {
+            statusModal.classList.add('hidden');
+        });
+
+        modalSaveButton.addEventListener('click', () => {
+            if (currentTaskIndex === null) return;
+
+            const newStatus = modalStatusSelect.value;
+            const newReason = modalReason.value.trim();
+
+            if (newStatus === 'Closed' && !newReason) {
+                alert('Reason is required when closing a task.');
+                return;
+            }
+
+            const taskToUpdate = employeeTaskLogFilteredEntries[currentTaskIndex];
+            const originalTask = taskLog.find(task => task.description === taskToUpdate.description && task.date === taskToUpdate.date);
+            if (originalTask) {
+                originalTask.status = newStatus;
+                originalTask.reason = newReason;
+                originalTask.updatedBy = employeeNameSelector.value;
+                originalTask.updatedOn = Date.now();
+                saveTaskLog();
+            }
+
+            statusModal.classList.add('hidden');
+            filterEmployeeTasks();
+            filterManagerTasks();
+        });
+
+        // Function to handle CSV export for Tasks
+        function exportTasksToCsv() {
+            if (taskLog.length === 0) {
+                alert('No task data to export!');
+                return;
+            }
+
+            const headers = ['Assigned By', 'Assigned To', 'Task', 'Status', 'Reason', 'Assigned Date', 'Updated By', 'Updated Date'];
+            const csvRows = [headers.join(',')];
+
+            taskLog.forEach(task => {
+                const row = [
+                    `"${task.assignedBy}"`,
+                    `"${task.assignedTo}"`,
+                    `"${task.description.replace(/"/g, '""')}"`,
+                    `"${task.status}"`,
+                    `"${task.reason.replace(/"/g, '""') || ''}"`,
+                    `"${new Date(task.date).toLocaleDateString()}"`,
+                    `"${task.updatedBy || ''}"`,
+                    `"${task.updatedOn ? new Date(task.updatedOn).toLocaleString() : ''}"`
+                ];
+                csvRows.push(row.join(','));
+            });
+
+            const csvString = csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', 'task_log.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Event listener for the "Export Tasks" button
+        exportTasksButton.addEventListener('click', exportTasksToCsv);
+
+        // View Selector Logic
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+                link.classList.add('bg-gray-700', 'hover:bg-gray-600');
+            });
+
+            const activeLink = document.querySelector(`[id="${sectionId}Link"]`);
+            if (activeLink) {
+                activeLink.classList.add('bg-indigo-600', 'hover:bg-indigo-500');
+                activeLink.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+            }
+
+            if (sectionId === 'employeeManagementSection') {
+                renderEmployeeList();
+            }
+            if (sectionId === 'workTimeTrackerSection') {
+                filterWorkLog();
+            }
+            if (sectionId === 'taskManagementSection') {
+                filterManagerTasks();
+            }
+            if (sectionId === 'employeeTaskViewSection') {
+                filterEmployeeTasks();
+            }
+        }
+        
+        workTrackerLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('workTimeTrackerSection');
+        });
+
+        employeeManagementLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const password = prompt('Enter manager password:');
+            if (password === 'sam@321') {
+                showSection('employeeManagementSection');
+            } else {
+                alert('Incorrect password. Access denied.');
+            }
+        });
+
+        taskManagementLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            const password = prompt('Enter manager password:');
+            if (password === 'sam@321') {
+                showSection('taskManagementSection');
+            } else {
+                alert('Incorrect password. Access denied.');
+            }
+        });
+
+        employeeTaskViewLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showSection('employeeTaskViewSection');
+        });
+
+        employeeNameSelector.addEventListener('change', () => {
+            filterEmployeeTasks();
+        });
+
+        // A function to mimic a simple alert dialog using HTML and CSS
+        function alert(message) {
+            const alertBox = document.createElement('div');
+            alertBox.className = 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-2xl z-50 transition-transform duration-300 transform scale-100';
+            alertBox.innerHTML = `
+                <div class="flex flex-col items-center space-y-4">
+                    <svg class="h-12 w-12 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.134 0 1.838-1.295 1.144-2.22l-6.928-11.23c-.334-.543-1.144-.543-1.478 0l-6.928 11.23c-.694.925.01 2.22 1.144 2.22z" />
+                    </svg>
+                    <p class="text-lg text-gray-700 text-center">${message}</p>
+                    <button class="px-4 py-2 bg-yellow-500 text-white font-semibold rounded-lg hover:bg-yellow-600 transition-colors duration-200">OK</button>
+                </div>
+            `;
+            document.body.appendChild(alertBox);
+
+            const okButton = alertBox.querySelector('button');
+            okButton.addEventListener('click', () => {
+                alertBox.remove();
+            });
+        }
+
+        // Initial render on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if there are employees in local storage, if not, create a default list
+            if (employees.length === 0) {
+                employees = [
+                    { name: "Sathish", mobile: "9876543210", status: "Active" },
+                    { name: "Kesavarthini", mobile: "9876543211", status: "Active" },
+                    { name: "Shalini", mobile: "9876543212", status: "Active" },
+                    { name: "Poornima", mobile: "9876543213", status: "Active" },
+                    { name: "Santhosh A", mobile: "9876543214", status: "Active" },
+                    { name: "Menaka M", mobile: "9876543215", status: "Active" },
+                    { name: "Keerthika R", mobile: "9876543216", status: "Active" },
+                    { name: "Mithra S", mobile: "9876543217", status: "Active" }
+                ];
+                saveEmployees();
+            }
+            
+            populateEmployeeDropdowns();
+            showSection('workTimeTrackerSection');
+        });
+    </script>
+</body>
+</html>
